@@ -44,7 +44,6 @@ internal static class YouTubeWavDownloader
             "--js-runtimes", $"node:{nodePath}",
             "--ffmpeg-location", ffmpegPath,
             "--remote-components", "ejs:github",
-            "--extractor-args", "youtube:player_client=tv",
             "--extract-audio",
             "--audio-format", "wav",
             "--no-playlist",
@@ -129,6 +128,7 @@ internal static class YouTubeWavDownloader
             [
                 video.VideoId,
                 "--js-runtimes", $"node:{nodePath}",
+                "--remote-components", "ejs:github",
                 "--ffmpeg-location", ffmpegPath,
                 "--dump-json",
                 "--no-playlist"
@@ -141,8 +141,10 @@ internal static class YouTubeWavDownloader
             using var process = new Process { StartInfo = startInfo };
             process.Start();
 
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
             var output = await process.StandardOutput.ReadToEndAsync();
             await process.WaitForExitAsync();
+            await errorTask;
 
             if (process.ExitCode == 0 && !string.IsNullOrWhiteSpace(output))
             {
