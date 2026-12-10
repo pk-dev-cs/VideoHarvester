@@ -93,6 +93,8 @@ Output formats are MKV for YouTube video, WAV for YouTubeWav, and MP4 for Wistia
 
 Bundled tool versions and checksums are pinned in [`eng/toolchain.json`](eng/toolchain.json) and are updated deliberately with application releases.
 
+Pin FFmpeg to the last build of a month from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds), which is retained for two years. Other daily builds are retained for only 14 days. Before publishing, run `eng/Install-ReleaseToolchain.ps1 -OutputDirectory <empty-folder>` to verify all downloads, checksums, and archive extraction without reusing installed tools.
+
 
 
 ## 🔧 Configuration
