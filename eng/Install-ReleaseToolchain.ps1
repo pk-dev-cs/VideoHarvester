@@ -5,6 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $manifestPath = Join-Path $PSScriptRoot 'toolchain.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 $outputPath = [IO.Path]::GetFullPath($OutputDirectory)
@@ -44,7 +45,13 @@ function Get-VerifiedFile {
         [Parameter(Mandatory = $true)] [string]$Destination
     )
 
-    Invoke-WebRequest -Uri $Url -OutFile $Destination
+    Write-Host "Downloading $Url"
+    try {
+        Invoke-WebRequest -Uri $Url -OutFile $Destination -UseBasicParsing
+    }
+    catch {
+        throw "Download failed for ${Url}: $($_.Exception.Message)"
+    }
     $stream = [IO.File]::OpenRead($Destination)
     try {
         $sha256Algorithm = [Security.Cryptography.SHA256]::Create()
