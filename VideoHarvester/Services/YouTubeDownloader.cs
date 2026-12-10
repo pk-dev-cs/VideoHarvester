@@ -51,6 +51,7 @@ internal static class YouTubeDownloader
         [
             video.VideoId,
             "--js-runtimes", $"node:{nodePath}",
+            "--remote-components", "ejs:github",
             "--ffmpeg-location", ffmpegPath,
             "-f", formatSelector,
             "--check-formats",
@@ -167,6 +168,7 @@ internal static class YouTubeDownloader
             [
                 video.VideoId,
                 "--js-runtimes", $"node:{nodePath}",
+                "--remote-components", "ejs:github",
                 "--ffmpeg-location", ffmpegPath,
                 "-f", formatSelector,
                 "--dump-json",
@@ -180,8 +182,10 @@ internal static class YouTubeDownloader
             using var process = new Process { StartInfo = startInfo };
             process.Start();
 
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
             var output = await process.StandardOutput.ReadToEndAsync();
             await process.WaitForExitAsync();
+            await errorTask;
 
             if (process.ExitCode == 0 && !string.IsNullOrWhiteSpace(output))
             {
